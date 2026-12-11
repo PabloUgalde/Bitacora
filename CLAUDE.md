@@ -9,7 +9,7 @@ App PWA de bitácora de vuelo para pilotos chilenos. Producción: **https://bita
 - **Email:** Resend (`noreply@bitacoradevuelo.cl`)
 - **Librería gráficos:** Chart.js (CDN)
 - **Excel/CSV:** SheetJS (CDN)
-- **PWA:** Service Worker `sw.js` (cache v2.39), `manifest.json`
+- **PWA:** Service Worker `sw.js` (cache v2.41), `manifest.json`
 
 ## Estructura de archivos clave
 
@@ -35,7 +35,7 @@ App PWA de bitácora de vuelo para pilotos chilenos. Producción: **https://bita
 | `onboarding.js` | Flujo de bienvenida para nuevos usuarios |
 | `time-utils.js` | Parseo y formateo de fechas/horas |
 | `logbook-scanner.js` | Escáner IA de bitácora física: multi-foto, Gemini Vision, revisión editable, consolidación |
-| `supabase/functions/` | Edge Functions: `create-checkout`, `flow-webhook`, `flow-return` (pago único), `flow-subscription-start`, `flow-subscription-return`, `flow-subscription-webhook`, `flow-subscription-cancel` (cargo automático — ver sección propia), `delete-account`, `gemini-ocr`, `wx-proxy` (JWT + Pro en /gemini), `send-announcement` (anuncios por Resend: preview/dry-run/test/send, protegida por secreto `ANNOUNCE_SECRET`, deployada con `--no-verify-jwt` porque su propio secreto ya la protege) |
+| `supabase/functions/` | Edge Functions: `create-checkout`, `flow-webhook`, `flow-return` (pago único), `flow-subscription-start`, `flow-subscription-return`, `flow-subscription-webhook`, `flow-subscription-cancel` (cargo automático — ver sección propia), `delete-account`, `gemini-ocr`, `wx-proxy` (JWT + Pro en /gemini), `cafe-expiry-email` (cron diario: correo al vencer el pase Café, ver "Planes Free/Pro"), `send-announcement` (anuncios por Resend: preview/dry-run/test/send, parámetro `campaign` obligatorio — `en-vuelo` (todos) o `cafe` (solo usuarios sin Pro vigente ni cargo automático); protegida por secreto `ANNOUNCE_SECRET`, también guardado en Vault como `announce_secret`; deployada con `--no-verify-jwt` porque su propio secreto ya la protege) |
 | `marketing/` | `email-en-vuelo-preview.html` (copia de vista previa — la fuente es la Edge Function) y `whatsapp-en-vuelo.md` (textos de difusión) |
 
 **Orden de carga de scripts (crítico):**
@@ -56,11 +56,14 @@ App PWA de bitácora de vuelo para pilotos chilenos. Producción: **https://bita
 
 **Supabase project:** `rdnniehpsdforkfngwrf.supabase.co`
 
+**Recursos ajenos a Bitácora en el mismo proyecto (oct-2026):** el Modo Examen del repo `~/Documents/GitHub/Pruebas-DGAC` usa este mismo proyecto — tablas `exam_*`, Edge Functions `examen`/`examen-admin`, bucket privado `exam-fotos`, cron `examen-mantenimiento` (pg_cron + pg_net, cada hora) y secreto Vault `exam_cron_secret`. No tocarlos desde Bitácora; su código y documentación viven en ese repo (`Pruebas-DGAC/CLAUDE.md`).
+
 ## Planes Free/Pro
 - **Free:** CRUD básico de vuelos, dashboard, resumen por tiempo
 - **Pro:** Resúmenes por aeronave/aeropuerto/IFR, exportación Excel/PDF, búsqueda avanzada
 - **Trial:** 14 días sin tarjeta
 - **Pago único:** Flow.cl → `flow-webhook` → activa Pro en Supabase → email por Resend
+- **"Invítame un café" (dic-2026):** plan `'cafe'` del mismo pago único — $3.000 CLP = Pro por 5 días (`CAFE_DAYS` en `flow-webhook`, monto en `PRICING` de `create-checkout`). Tercera columna "Café ☕" en la tabla comparativa del modal de upgrade + nota explicando su uso (algo puntual: imprimir/exportar para un chequeo o trámite) + botón al pie (`plan.checkout('cafe')`). Se suma al vencimiento vigente igual que las renovaciones. **Correo post-vencimiento:** `flow-webhook` registra cada café en `public.cafe_passes` (`supabase/cafe-passes.sql`, RLS sin políticas = solo service_role, `flow_order` único); la Edge Function `cafe-expiry-email` (cron diario 13:00 UTC, `supabase/cafe-expiry-cron.sql`, secreto `CAFE_CRON_SECRET` + Vault `cafe_cron_secret`, `--no-verify-jwt`) manda "gracias por el café → pásate a Pro Anual" con link `/?upgrade=annual` (abre el modal con anual preseleccionado). Omite el correo si el usuario extendió su Pro con otra compra o tiene cargo automático activo, o si el pase venció hace >4 días; deja registro en `notified_at`/`skipped_reason`. Modos `dry-run`/`test`/`send` y `?preview=1` igual que `send-announcement`. **Estado (09-dic-2026):** tabla, secreto, Vault, cron y las 3 funciones (`create-checkout`, `flow-webhook`, `cafe-expiry-email`) ya en producción; dry-run vía pg_net verificado y correo de prueba enviado. Frontend subido el 11-dic-2026 (push a `main` → Cloudflare Pages publica solo). Link `/?upgrade=cafe` abre el modal y destaca el botón Café. **Anuncio a usuarios sin Pro:** campaña `cafe` de `send-announcement` (ver tabla de archivos) — preparada y probada, envío real pendiente de confirmación. El valor de `CAFE_CRON_SECRET` se puede leer desde Vault (`select decrypted_secret from vault.decrypted_secrets where name='cafe_cron_secret'`).
 - **Cargo automático (opcional, en paralelo al pago único):** Flow.cl Suscripciones — ver sección propia más abajo
 
 ## Cargo automático (Flow Subscriptions, ago-2026)

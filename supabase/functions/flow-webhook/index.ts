@@ -11,6 +11,7 @@ const SUPABASE_SVC_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const RESEND_API_KEY   = Deno.env.get('RESEND_API_KEY')!
 const SITE_URL         = 'https://bitacoradevuelo.cl'
 const FROM_EMAIL       = 'Bitácora de Vuelo <noreply@bitacoradevuelo.cl>'
+const CAFE_DAYS        = 5   // "Invítame un café": pase Pro de pago único ($3.000)
 
 // ─── HMAC-SHA256 ──────────────────────────────────────────────────────────────
 async function sign(params: Record<string, string>): Promise<string> {
@@ -175,6 +176,8 @@ serve(async (req) => {
     const expiresAt = new Date(base)
     if (plan === 'annual') {
       expiresAt.setFullYear(expiresAt.getFullYear() + 1)
+    } else if (plan === 'cafe') {
+      expiresAt.setDate(expiresAt.getDate() + CAFE_DAYS)
     } else {
       expiresAt.setDate(expiresAt.getDate() + 31)
     }
@@ -191,11 +194,27 @@ serve(async (req) => {
 
     console.log(`✅ Plan Pro activado para ${userId} hasta ${expiresAt.toISOString()}`)
 
+    // Café: registrar el pase para el correo post-vencimiento (cafe-expiry-email).
+    // flow_order es único → si Flow reintenta el webhook no se duplica la fila.
+    // Best-effort: nunca bloquea el otorgamiento de Pro ni el email de confirmación.
+    if (plan === 'cafe') {
+      const { error: passError } = await supabase.from('cafe_passes').upsert({
+        user_id:    userId,
+        flow_order: payment.commerceOrder || token,
+        expires_at: expiresAt.toISOString(),
+      }, { onConflict: 'flow_order', ignoreDuplicates: true })
+      if (passError) console.error('cafe_passes insert error:', passError)
+    }
+
     const email = profile?.email || payment.payer
     if (email) {
-      const planLabel = plan === 'annual' ? 'Plan Pro Anual' : 'Plan Pro Mensual'
+      const planLabel = plan === 'annual' ? 'Plan Pro Anual'
+                      : plan === 'cafe'   ? `☕ Café — Pro por ${CAFE_DAYS} días`
+                      : 'Plan Pro Mensual'
 
-      const amount         = plan === 'annual' ? '$60.000 CLP' : '$6.000 CLP'
+      const amount         = plan === 'annual' ? '$60.000 CLP'
+                           : plan === 'cafe'   ? '$3.000 CLP'
+                           : '$6.000 CLP'
       const originalAmount = undefined
       const discountLabel  = undefined
 

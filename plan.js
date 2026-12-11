@@ -277,45 +277,57 @@ showUpgradeScreen() {
             <div class="upgrade-compare-header">
                 <div></div>
                 <div class="upgrade-col-lite">Lite</div>
+                <div class="upgrade-col-cafe">Café ☕</div>
                 <div class="upgrade-col-pro">Pro ✈</div>
             </div>
             <div class="upgrade-compare-row">
                 <div>Registro de vuelos</div>
-                <div>✓</div><div>✓</div>
+                <div>✓</div><div>✓</div><div>✓</div>
             </div>
             <div class="upgrade-compare-row">
                 <div>Dashboard básico</div>
-                <div>✓</div><div>✓</div>
+                <div>✓</div><div>✓</div><div>✓</div>
             </div>
             <div class="upgrade-compare-row">
                 <div>Resumen anual y mensual</div>
-                <div>✓</div><div>✓</div>
+                <div>✓</div><div>✓</div><div>✓</div>
             </div>
             <div class="upgrade-compare-row highlight">
                 <div>Resumen por aeronave y aeródromo</div>
-                <div style="color:#7a2020">✗</div><div>✓</div>
+                <div style="color:#7a2020">✗</div><div>✓</div><div>✓</div>
             </div>
             <div class="upgrade-compare-row highlight">
                 <div>Resumen IFR y recencia</div>
-                <div style="color:#7a2020">✗</div><div>✓</div>
+                <div style="color:#7a2020">✗</div><div>✓</div><div>✓</div>
             </div>
             <div class="upgrade-compare-row highlight">
                 <div>Filtro avanzado</div>
-                <div style="color:#7a2020">✗</div><div>✓</div>
+                <div style="color:#7a2020">✗</div><div>✓</div><div>✓</div>
             </div>
             <div class="upgrade-compare-row highlight">
                 <div>Exportar Excel y CSV</div>
-                <div style="color:#7a2020">✗</div><div>✓</div>
+                <div style="color:#7a2020">✗</div><div>✓</div><div>✓</div>
             </div>
             <div class="upgrade-compare-row highlight">
                 <div>Reporte de impresión</div>
-                <div style="color:#7a2020">✗</div><div>✓</div>
+                <div style="color:#7a2020">✗</div><div>✓</div><div>✓</div>
+            </div>
+            <div class="upgrade-compare-row">
+                <div>Duración</div>
+                <div style="font-size:10px;">Siempre</div><div style="font-size:10px;">5 días</div><div style="font-size:10px;">Mes / año</div>
             </div>
             <div class="upgrade-compare-row upgrade-price-row">
                 <div>Precio</div>
                 <div>$0</div>
+                <div>$3.000<br><span style="font-size:9px; font-weight:400;">pago único</span></div>
                 <div id="upgrade-pro-price">$6.000<br><span style="font-size:9px; font-weight:400;">/mes</span></div>
             </div>
+        </div>
+        <div class="upgrade-cafe-note">
+            <strong>☕ ¿Para qué sirve el café?</strong> Es Pro completo por 5 días con un solo pago, sin suscripción.
+            Ideal cuando necesitas Pro para algo puntual: imprimir o exportar tu bitácora para un chequeo,
+            una postulación o un trámite DGAC, o revisar tu recencia IFR antes de un vuelo.
+            Si usas Pro todos los meses, te conviene más el plan mensual o anual.
         </div>
         <div class="upgrade-plans" style="flex-direction:column; align-items:stretch;">
             ${!userProfile?.trial_used ? `
@@ -353,6 +365,14 @@ showUpgradeScreen() {
                     <span class="upgrade-cta-sub">Recomendado · se renueva solo</span>
                 </button>
             </div>
+            <button class="upgrade-cafe-btn" onclick="plan.checkout('cafe')">
+                <span style="font-size:20px;">☕</span>
+                <span style="display:flex; flex-direction:column; align-items:flex-start; gap:2px; flex:1;">
+                    <span class="plan-name" style="font-size:13px;">Invítame un café</span>
+                    <span style="font-size:11px; color:#888;">Pro completo por 5 días · pago único, sin renovación</span>
+                </span>
+                <span class="plan-price">$3.000</span>
+            </button>
         </div>
         <button class="upgrade-btn-secondary" onclick="plan.hideUpgradeScreen()">Más adelante</button>
     </div>`;
@@ -378,13 +398,21 @@ showUpgradeScreen() {
     .upgrade-card h2 { color: #c9a84c; font-size: 22px; margin-bottom: 8px; }
     .upgrade-card > p { color: #888; font-size: 13px; line-height: 1.6; margin-bottom: 16px; }
     .upgrade-compare { margin-bottom: 16px; border: 1px solid #222; border-radius: 8px; overflow: hidden; }
-    .upgrade-compare-header { display: grid; grid-template-columns: 1fr 60px 60px; background: #111; padding: 8px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #aaa; text-align: center; }
+    .upgrade-compare-header { display: grid; grid-template-columns: 1fr 58px 58px 64px; background: #111; padding: 8px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #aaa; text-align: center; }
     .upgrade-compare-header .upgrade-col-pro { color: #c9a84c; }
-    .upgrade-compare-row { display: grid; grid-template-columns: 1fr 60px 60px; padding: 8px 12px; font-size: 12px; color: #888; border-top: 1px solid #1a1a1a; text-align: center; }
+    .upgrade-compare-row { display: grid; grid-template-columns: 1fr 58px 58px 64px; padding: 8px 12px; font-size: 12px; color: #888; border-top: 1px solid #1a1a1a; text-align: center; }
     .upgrade-compare-row > div:first-child { text-align: left; color: #aaa; }
     .upgrade-compare-row.highlight > div:first-child { color: #ccc; }
     .upgrade-compare-row div:nth-child(2) { color: #4a9a4a; }
-    .upgrade-compare-row div:nth-child(3) { color: #c9a84c; }
+    .upgrade-compare-row div:nth-child(3) { color: #d2a679; }
+    .upgrade-compare-row div:nth-child(4) { color: #c9a84c; }
+    .upgrade-compare-header .upgrade-col-cafe { color: #d2a679; }
+    .upgrade-cafe-note {
+        text-align: left; font-size: 12px; line-height: 1.6; color: #999;
+        background: #17140f; border: 1px solid #2e2618; border-left: 3px solid #d2a679;
+        border-radius: 0 8px 8px 0; padding: 10px 12px; margin: -4px 0 16px;
+    }
+    .upgrade-cafe-note strong { color: #d2a679; }
     .upgrade-compare-row.highlight { background: #141410; }
     .upgrade-plans { display: flex; gap: 12px; margin-bottom: 16px; }
     .upgrade-plan-btn {
@@ -405,6 +433,15 @@ showUpgradeScreen() {
     .upgrade-cta-primary:hover { box-shadow: 0 2px 20px rgba(201,168,76,0.45); }
     .upgrade-cta-primary:active { transform: scale(0.98); }
     .upgrade-cta-sub { font-size: 10px; font-weight: 400; opacity: 0.8; }
+    .upgrade-cafe-btn {
+        display: flex; align-items: center; gap: 12px; width: 100%;
+        margin-top: 12px; padding: 10px 14px; cursor: pointer;
+        background: transparent; border: 1px dashed #444; border-radius: 10px;
+        color: #eee; text-align: left; transition: border-color 0.2s, background 0.2s;
+    }
+    .upgrade-cafe-btn:hover { border-color: #c9a84c; background: #1c1a10; }
+    .upgrade-cafe-btn.highlight { border: 1px solid #d2a679; background: #1c1a10; animation: cafe-pulse 1.4s ease 3; }
+    @keyframes cafe-pulse { 0%,100% { box-shadow: 0 0 0 rgba(210,166,121,0); } 50% { box-shadow: 0 0 18px rgba(210,166,121,0.45); } }
     .plan-badge { font-size: 10px; background: #c9a84c; color: #000; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
     .plan-name { font-size: 14px; color: #fff; font-weight: 600; }
     .plan-price { font-size: 13px; color: #c9a84c; font-weight: 700; }
@@ -447,6 +484,7 @@ showUpgradeScreen() {
     .upgrade-price-row { border-top: 2px solid #2a2a2a !important; background: #14120a; }
     .upgrade-price-row > div:first-child { color: #ccc; font-weight: 600; }
     .upgrade-price-row div:nth-child(2) { color: #888; }
+    .upgrade-price-row div:nth-child(3) { font-size: 15px; font-weight: 700; }
     #upgrade-pro-price { font-size: 15px; font-weight: 700; transition: opacity 0.15s ease; }
     .upgrade-coupon-input {
         min-width: 0; width: 150px; box-sizing: border-box;

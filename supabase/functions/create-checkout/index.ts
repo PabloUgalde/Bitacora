@@ -54,7 +54,7 @@ serve(async (req) => {
     if (authError || !user) throw new Error('Usuario no autenticado')
 
     const { plan } = await req.json()
-    if (!['trial', 'monthly', 'annual'].includes(plan)) throw new Error('Plan inválido')
+    if (!['trial', 'monthly', 'annual', 'cafe'].includes(plan)) throw new Error('Plan inválido')
 
     const successUrl = `${SUPABASE_URL}/functions/v1/flow-return`
 
@@ -89,15 +89,21 @@ serve(async (req) => {
       })
     }
 
-    // ── MENSUAL / ANUAL: pago único via Flow ──────────────────────────────────
-    const isAnnual = plan === 'annual'
+    // ── MENSUAL / ANUAL / CAFÉ: pago único via Flow ───────────────────────────
+    // Café = pase Pro de 5 días (los días los suma flow-webhook).
+    const PRICING: Record<string, { subject: string; amount: string }> = {
+      monthly: { subject: 'Bitácora Pro — Plan Mensual', amount: '6000' },
+      annual:  { subject: 'Bitácora Pro — Plan Anual',   amount: '60000' },
+      cafe:    { subject: 'Bitácora Pro — Invítame un café (Pro 5 días)', amount: '3000' },
+    }
+    const { subject, amount } = PRICING[plan]
     const commerceOrder = `${plan}-${user.id.slice(0, 8)}-${Date.now()}`
 
     const payment = await flowPost('payment/create', {
       commerceOrder,
-      subject:         isAnnual ? 'Bitácora Pro — Plan Anual' : 'Bitácora Pro — Plan Mensual',
+      subject,
       currency:        'CLP',
-      amount:          isAnnual ? '60000' : '6000',
+      amount,
       email:           user.email!,
       urlConfirmation: `${SUPABASE_URL}/functions/v1/flow-webhook`,
       urlReturn:       successUrl,

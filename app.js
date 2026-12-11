@@ -83,8 +83,22 @@ const app = {
                 ui.showNotification('El código de descuento no era válido — se activó sin descuento.', 'error');
             }
             // Redirigido desde una herramienta Pro (CX-3 / EasyPlan) sin plan
-            if (urlParams.get('upgrade') === 'envuelo') {
+            const upgrade = urlParams.get('upgrade');
+            if (upgrade === 'envuelo' || upgrade === 'annual' || upgrade === 'cafe') {
                 plan.showUpgradeScreen();
+                // Link del correo post-café: abrir con el plan anual ya seleccionado
+                if (upgrade === 'annual') {
+                    const toggle = document.getElementById('upgrade-billing-toggle');
+                    if (toggle) { toggle.checked = true; plan._onBillingToggle(true); }
+                }
+                // Link del anuncio del café: llevar la vista al botón y destacarlo
+                if (upgrade === 'cafe') {
+                    const btn = document.querySelector('.upgrade-cafe-btn');
+                    if (btn) {
+                        btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        btn.classList.add('highlight');
+                    }
+                }
                 window.history.replaceState({}, '', window.location.pathname);
             }
         }, 500);
