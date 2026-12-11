@@ -91,6 +91,7 @@ const plan = {
     },
 
     async checkout(planType) {
+        sessionStorage.removeItem('_pendingUpgrade');
         const plansDiv = document.querySelector('.upgrade-plans');
         if (plansDiv) plansDiv.innerHTML = '<div class="upgrade-loading">Preparando pago...</div>';
 
@@ -119,6 +120,7 @@ const plan = {
     },
 
     async activateAutopay(planType) {
+        sessionStorage.removeItem('_pendingUpgrade');
         // Leer el cupón ANTES de vaciar .upgrade-plans — el input vive adentro
         // de ese div y se borraría a sí mismo si se lee después.
         const couponCode = planType === 'annual'
@@ -506,6 +508,7 @@ showUpgradeScreen() {
 },
 
     hideUpgradeScreen() {
+        sessionStorage.removeItem('_pendingUpgrade');
         const overlay = document.getElementById('upgrade-overlay');
         if (overlay) overlay.style.display = 'none';
     },

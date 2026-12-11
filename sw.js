@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flight-log-cache-v2.41';
+const CACHE_NAME = 'flight-log-cache-v2.42';
 
 const APP_SHELL_FILES = [
     './',

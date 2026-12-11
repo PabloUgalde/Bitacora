@@ -83,7 +83,21 @@ const app = {
                 ui.showNotification('El código de descuento no era válido — se activó sin descuento.', 'error');
             }
             // Redirigido desde una herramienta Pro (CX-3 / EasyPlan) sin plan
-            const upgrade = urlParams.get('upgrade');
+            // Links de correo (?upgrade=cafe|annual) suelen abrirse en un navegador
+            // sin la app instalada: la primera visita instala el service worker y su
+            // controllerchange recarga la página DESPUÉS de que limpiamos la URL, y
+            // el modal se perdía. Guardamos la intención en sessionStorage (máx. 2 min)
+            // hasta que el usuario cierre el modal o elija un plan.
+            let upgrade = urlParams.get('upgrade');
+            if (upgrade) {
+                sessionStorage.setItem('_pendingUpgrade', JSON.stringify({ v: upgrade, t: Date.now() }));
+            } else {
+                try {
+                    const pend = JSON.parse(sessionStorage.getItem('_pendingUpgrade') || 'null');
+                    if (pend && Date.now() - pend.t < 120000) upgrade = pend.v;
+                    else sessionStorage.removeItem('_pendingUpgrade');
+                } catch { sessionStorage.removeItem('_pendingUpgrade'); }
+            }
             if (upgrade === 'envuelo' || upgrade === 'annual' || upgrade === 'cafe') {
                 plan.showUpgradeScreen();
                 // Link del correo post-café: abrir con el plan anual ya seleccionado
