@@ -88,7 +88,7 @@ function emailHtml(name: string, expiredOn: string): string {
       </table>
 
       <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:4px 0 18px;">
-        <a href="${SITE_URL}/?upgrade=annual" style="display:inline-block;background:#D4AF37;color:#111111;font-size:13px;font-weight:600;padding:12px 30px;border-radius:8px;text-decoration:none;">Pasar a Pro Anual →</a>
+        <a href="${SITE_URL}/?auth=1&upgrade=annual" style="display:inline-block;background:#D4AF37;color:#111111;font-size:13px;font-weight:600;padding:12px 30px;border-radius:8px;text-decoration:none;">Pasar a Pro Anual →</a>
       </td></tr></table>
 
       <p style="margin:0 0 4px;color:#9E9E9E;font-size:12px;line-height:1.7;text-align:center;">

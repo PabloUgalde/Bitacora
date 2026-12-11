@@ -195,7 +195,7 @@ function cafeHtml(name: string, ctx: Ctx): string {
 
   <!-- CTA -->
   <tr><td align="center" style="padding-bottom:12px;">
-    <a href="${SITE_URL}/?upgrade=cafe" style="display:inline-block;background:${coffee};color:#14120a;${font}font-size:15px;font-weight:800;text-decoration:none;padding:14px 36px;border-radius:8px;">
+    <a href="${SITE_URL}/?auth=1&upgrade=cafe" style="display:inline-block;background:${coffee};color:#14120a;${font}font-size:15px;font-weight:800;text-decoration:none;padding:14px 36px;border-radius:8px;">
       ☕ Invitar un café →
     </a>
   </td></tr>
